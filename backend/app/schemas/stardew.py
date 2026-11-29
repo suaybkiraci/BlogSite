@@ -5,14 +5,14 @@ from pydantic import BaseModel, Field
 
 
 class StardewInviteCreate(BaseModel):
-    name: Optional[str] = Field(default=None, max_length=60)
+    message: Optional[str] = Field(default=None, max_length=500)
     play_date: date
     play_time: time
 
 
 class StardewInviteOut(BaseModel):
     id: int
-    name: Optional[str]
+    message: Optional[str]
     play_at: datetime
     created_at: datetime
     is_seen: bool

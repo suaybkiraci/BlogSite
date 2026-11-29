@@ -62,20 +62,19 @@ def create_invite(
 
     _check_rate_limit(request.client.host if request.client else "unknown")
 
-    name = (data.name or "").strip() or None
-    invite = StardewInvite(name=name, play_at=play_at)
+    message = (data.message or "").strip() or None
+    invite = StardewInvite(message=message, play_at=play_at)
     db.add(invite)
     db.commit()
     db.refresh(invite)
 
-    who = name or "Biri"
     background.add_task(
         send_notification,
         f"Stardew daveti kabul edildi: {_format_tr(play_at)}",
-        f"{who} Stardew Valley davetini kabul etti!\n\n"
-        f"Zaman: {_format_tr(play_at)} (İstanbul saati)\n"
-        f"İsim: {name or '-'}\n\n"
-        f"Admin panelinden görebilirsin: /admin",
+        "Stardew Valley davetin kabul edildi!\n\n"
+        f"Zaman: {_format_tr(play_at)} (İstanbul saati)\n\n"
+        f"Mesaj:\n{message or '(mesaj yok)'}\n\n"
+        "Admin panelinden görebilirsin: /admin",
     )
     return invite
 

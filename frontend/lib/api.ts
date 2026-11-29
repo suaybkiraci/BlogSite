@@ -92,7 +92,7 @@ export const contactAPI = {
 
 export interface StardewInvite {
   id: number;
-  name: string | null;
+  message: string | null;
   play_at: string;
   created_at: string;
   is_seen: boolean;
@@ -108,7 +108,7 @@ async function errorDetail(res: Response, fallback: string) {
 }
 
 export const stardewAPI = {
-  async create(data: { name?: string; play_date: string; play_time: string }): Promise<StardewInvite> {
+  async create(data: { message?: string; play_date: string; play_time: string }): Promise<StardewInvite> {
     const res = await fetch(`${API_URL}/stardew/`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

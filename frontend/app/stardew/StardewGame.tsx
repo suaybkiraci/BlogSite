@@ -68,7 +68,7 @@ export default function StardewGame() {
   const [attempts, setAttempts] = useState(0);
   const [step, setStep] = useState<"ask" | "pick" | "done">("ask");
   const accepted = step !== "ask";
-  const [form, setForm] = useState({ name: "", date: "", time: "20:00" });
+  const [form, setForm] = useState({ message: "", date: "", time: "20:00" });
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const [chosen, setChosen] = useState("");
@@ -140,7 +140,7 @@ export default function StardewGame() {
     setSending(true);
     try {
       const invite = await stardewAPI.create({
-        name: form.name.trim() || undefined,
+        message: form.message.trim() || undefined,
         play_date: form.date,
         play_time: form.time,
       });
@@ -247,14 +247,13 @@ export default function StardewGame() {
                         />
                       </label>
                       <label className={`${styles.formField} ${styles.formFieldWide}`}>
-                        <span>Adın (isteğe bağlı)</span>
-                        <input
-                          type="text"
-                          maxLength={60}
-                          autoComplete="given-name"
-                          value={form.name}
-                          onChange={(e) => setForm({ ...form, name: e.target.value })}
-                          className={styles.input}
+                        <span>Mesajın (isteğe bağlı)</span>
+                        <textarea
+                          rows={3}
+                          maxLength={500}
+                          value={form.message}
+                          onChange={(e) => setForm({ ...form, message: e.target.value })}
+                          className={`${styles.input} ${styles.textarea}`}
                         />
                       </label>
                     </div>
