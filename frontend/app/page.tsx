@@ -1,9 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import { ArrowRight, Download } from "lucide-react";
-import { blogAPI } from "@/lib/api";
 import { Chip, SectionHeading } from "@/components/ui";
 
 const socialLinks = [
@@ -75,14 +73,6 @@ const projects = [
   },
 ];
 
-interface PostListItem {
-  id: number;
-  title: string;
-  slug: string;
-  created_at: string;
-  tags?: Array<{ id: number; name: string }>;
-}
-
 function TerminalCard() {
   const key = "text-foreground";
   const str = "text-warning";
@@ -110,15 +100,6 @@ function TerminalCard() {
 }
 
 export default function Home() {
-  const [posts, setPosts] = useState<PostListItem[]>([]);
-
-  useEffect(() => {
-    blogAPI
-      .list({ limit: 3 })
-      .then((data: PostListItem[]) => setPosts(data.slice(0, 3)))
-      .catch(() => {});
-  }, []);
-
   return (
     <>
       {/* hero */}
@@ -130,7 +111,7 @@ export default function Home() {
           <h1 className="font-mono text-5xl font-extrabold leading-[1.02] tracking-tighter sm:text-[68px]">
             <span className="block text-primary glow-text">AI Engineer</span>
             <span className="block">
-              Şuayb<span className="text-primary glow-text">_</span>
+              Muhammed Şuayib Kiracı<span className="text-primary glow-text">_</span>
             </span>
           </h1>
           <div className="flex flex-wrap gap-3">
@@ -268,42 +249,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* writing */}
-      {posts.length > 0 && (
-        <section aria-labelledby="posts-h" className="mx-auto max-w-[1440px] px-4 pb-26 pt-14 sm:px-6 lg:px-10">
-          <SectionHeading
-            id="posts-h"
-            action={
-              <Link href="/blog" className="inline-flex items-center gap-2 py-2.5 font-mono text-sm text-primary">
-                all posts <ArrowRight size={14} />
-              </Link>
-            }
-          >
-            writing
-          </SectionHeading>
-          <ul>
-            {posts.map((post) => (
-              <li key={post.id} className="border-b border-border">
-                <Link href={`/blog/${post.slug}`} className="group flex flex-wrap gap-x-8 gap-y-1.5 py-6">
-                  <span className="w-[110px] font-mono text-sm text-muted-foreground">
-                    {post.created_at.slice(0, 10)}
-                  </span>
-                  <span className="flex min-w-0 flex-[1_1_420px] flex-col gap-1.5">
-                    <span className="text-xl font-semibold leading-snug transition group-hover:text-primary">
-                      {post.title}
-                    </span>
-                    {post.tags && post.tags.length > 0 && (
-                      <span className="font-mono text-[13px] text-primary">
-                        {post.tags.map((tag) => `#${tag.name}`).join(" ")}
-                      </span>
-                    )}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
     </>
   );
 }
