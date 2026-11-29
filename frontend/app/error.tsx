@@ -1,40 +1,33 @@
-'use client';
+"use client";
 
-import { useEffect } from 'react';
-import Link from 'next/link';
+import { useEffect } from "react";
+import Link from "next/link";
+import { RotateCcw } from "lucide-react";
 
-export default function Error({
-  error,
-  reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
+export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
     console.error(error);
   }, [error]);
 
   return (
-    <div className="flex min-h-[70vh] flex-col items-center justify-center px-4 text-center">
-      <h2 className="text-4xl font-bold text-destructive">Something went wrong!</h2>
-      <p className="mt-4 text-muted-foreground max-w-[500px]">
-        An error occurred while processing your request. Please try again later.
+    <div className="mx-auto flex min-h-[60vh] max-w-[1440px] flex-col items-start justify-center gap-5 px-4 py-24 sm:px-6 lg:px-10">
+      <p className="font-mono text-sm text-destructive">
+        error: process exited with code 1{error.digest ? ` (${error.digest})` : ""}
       </p>
-      <div className="mt-8 flex gap-4">
-        <button
-          onClick={reset}
-          className="rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground transition hover:opacity-90"
-        >
-          Try again
+      <h1 className="font-mono text-4xl font-extrabold tracking-tighter sm:text-5xl">
+        Something went wrong<span className="text-primary glow-text">_</span>
+      </h1>
+      <p className="max-w-[500px] text-lg text-muted-foreground">
+        An error occurred while processing your request. Please try again.
+      </p>
+      <div className="flex flex-wrap gap-3">
+        <button type="button" onClick={reset} className="btn-primary">
+          <RotateCcw size={16} /> try again
         </button>
-        <Link
-          href="/"
-          className="rounded-full border border-input bg-background px-6 py-3 text-sm font-medium transition hover:bg-accent hover:text-accent-foreground"
-        >
-          Go Home
+        <Link href="/" className="btn-outline">
+          go home
         </Link>
       </div>
     </div>
   );
 }
-

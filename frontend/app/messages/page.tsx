@@ -1,11 +1,11 @@
 "use client";
-import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
-import { Mail, Clock, CheckCircle } from 'lucide-react';
-import { contactAPI, ContactMessageOut } from '@/lib/api';
-import { useAuthStore } from '@/store/authStore';
-import ProtectedRoute from '@/components/ProtectedRoute';
-import toast from 'react-hot-toast';
+import { useEffect, useState } from "react";
+import { CheckCircle } from "lucide-react";
+import toast from "react-hot-toast";
+import { contactAPI, ContactMessageOut } from "@/lib/api";
+import { useAuthStore } from "@/store/authStore";
+import ProtectedRoute from "@/components/ProtectedRoute";
+import { PageHeader } from "@/components/ui";
 
 export default function MessagesPage() {
   const [messages, setMessages] = useState<ContactMessageOut[]>([]);
@@ -14,9 +14,10 @@ export default function MessagesPage() {
 
   useEffect(() => {
     if (token) {
-      contactAPI.getAll(token)
+      contactAPI
+        .getAll(token)
         .then(setMessages)
-        .catch(() => toast.error('Messages could not be loaded'))
+        .catch(() => toast.error("Messages could not be loaded"))
         .finally(() => setLoading(false));
     }
   }, [token]);
@@ -25,89 +26,62 @@ export default function MessagesPage() {
     if (!token) return;
     try {
       await contactAPI.markRead(id, token);
-      setMessages(messages.map(m => m.id === id ? { ...m, is_read: 1 } : m));
-      toast.success('Marked as read');
+      setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, is_read: 1 } : m)));
+      toast.success("Marked as read");
     } catch {
-      toast.error('Something went wrong');
+      toast.error("Something went wrong");
     }
   };
 
-  if (loading) {
-    return (
-      <ProtectedRoute requireAdmin>
-        <div className="flex items-center justify-center min-h-[calc(100vh-4rem)]">
-          Loading...
-        </div>
-      </ProtectedRoute>
-    );
-  }
+  const unread = messages.filter((m) => !m.is_read).length;
 
   return (
     <ProtectedRoute requireAdmin>
-      <div className="py-10">
-        <main className="mx-auto max-w-5xl space-y-8 px-4 sm:px-6 lg:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="rounded-[36px] border border-white/60 bg-white/80 p-8 shadow-[0_35px_110px_rgba(15,23,42,0.2)] backdrop-blur-2xl dark:border-white/15 dark:bg-slate-950/60"
-          >
-            <h1 className="text-3xl font-semibold text-foreground">Contact messages</h1>
-            <p className="mt-2 text-muted-foreground">
-              {messages.length} messages • {messages.filter((m) => !m.is_read).length} unread
-            </p>
-          </motion.div>
+      <div className="mx-auto max-w-[1440px] px-4 pb-24 pt-16 sm:px-6 lg:px-10 md:pt-18">
+        <PageHeader
+          prompt="mail --inbox"
+          title="Messages"
+          description={loading ? "loading…" : `${messages.length} messages · ${unread} unread`}
+        />
 
-          <div className="space-y-4">
-            {messages.map((msg, i) => (
-              <motion.div
-                key={msg.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.05 }}
-                className={`card p-6 ${!msg.is_read ? 'border-primary/50' : ''}`}
-              >
-                <div className="flex items-start justify-between gap-4 mb-3">
+        {!loading && (
+          <ul className="flex flex-col gap-4">
+            {messages.map((msg) => (
+              <li key={msg.id} className={`card p-6 ${!msg.is_read ? "border-primary/60" : ""}`}>
+                <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <div className="flex items-center gap-2 mb-1">
-                      <h3 className="font-semibold">{msg.name}</h3>
+                    <div className="flex items-center gap-2.5">
+                      <h2 className="font-semibold">{msg.name}</h2>
                       {!msg.is_read && (
-                        <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full">
-                          New
-                        </span>
+                        <span className="rounded bg-primary/15 px-2 py-0.5 font-mono text-xs text-primary">new</span>
                       )}
                     </div>
-                    <a href={`mailto:${msg.email}`} className="text-sm text-primary hover:underline">
+                    <a href={`mailto:${msg.email}`} className="font-mono text-sm text-primary underline-offset-4 hover:underline">
                       {msg.email}
                     </a>
                   </div>
-                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                    <Clock size={14} />
-                    {new Date(msg.created_at).toLocaleDateString('en-US')}
-                  </div>
+                  <span className="font-mono text-xs text-muted-foreground">{msg.created_at.slice(0, 10)}</span>
                 </div>
-
-                <p className="text-sm text-muted-foreground whitespace-pre-wrap wrap-break-word overflow-wrap-anywhere">{msg.message}</p>
-
+                <p className="whitespace-pre-wrap break-words text-prose">{msg.message}</p>
                 {!msg.is_read && (
                   <button
+                    type="button"
                     onClick={() => handleMarkRead(msg.id)}
-                    className="mt-4 text-sm text-primary hover:underline inline-flex items-center gap-1"
+                    className="mt-4 inline-flex items-center gap-1.5 py-1 font-mono text-sm text-primary hover:underline"
                   >
-                    <CheckCircle size={14} />
-                    Mark as read
+                    <CheckCircle size={14} /> mark as read
                   </button>
                 )}
-              </motion.div>
+              </li>
             ))}
+          </ul>
+        )}
 
-            {messages.length === 0 && (
-              <div className="card p-12 text-center text-muted-foreground">
-                <Mail size={48} className="mx-auto mb-4 opacity-50" />
-                <p>No messages yet</p>
-              </div>
-            )}
+        {!loading && messages.length === 0 && (
+          <div className="rounded-[10px] border border-dashed border-border p-8 font-mono text-sm text-muted-foreground">
+            inbox empty. no messages yet.
           </div>
-        </main>
+        )}
       </div>
     </ProtectedRoute>
   );

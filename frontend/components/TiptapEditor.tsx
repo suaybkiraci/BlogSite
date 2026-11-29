@@ -565,13 +565,13 @@ export default function MediumTiptapEditor({
             editor.isActive("blockquote")
           );
         }}
-        className="bg-[#242424] text-white rounded-md shadow-2xl border border-gray-700 flex items-center gap-1 px-2 py-2"
+        className="bg-popover text-popover-foreground rounded-lg shadow-2xl border border-border flex items-center gap-1 px-2 py-2"
       >
         <button
           onMouseDown={(e) => e.preventDefault()}
           onClick={toggleBold}
           className={`px-3 py-2 rounded ${
-            editor.isActive("bold") ? "bg-gray-700" : "hover:bg-gray-700"
+            editor.isActive("bold") ? "bg-muted text-primary" : "hover:bg-muted"
           }`}
           title="Bold"
         >
@@ -581,31 +581,31 @@ export default function MediumTiptapEditor({
           onMouseDown={(e) => e.preventDefault()}
           onClick={toggleItalic}
           className={`px-3 py-2 rounded ${
-            editor.isActive("italic") ? "bg-gray-700" : "hover:bg-gray-700"
+            editor.isActive("italic") ? "bg-muted text-primary" : "hover:bg-muted"
           }`}
           title="Italic"
         >
           <i>i</i>
         </button>
-        <div className="w-px h-6 bg-gray-600 mx-1" />
+        <div className="w-px h-6 bg-border mx-1" />
         <button
           onMouseDown={(e) => e.preventDefault()}
           onClick={openLinkPrompt}
           className={`p-2 rounded ${
-            editor.isActive("link") ? "bg-gray-700" : "hover:bg-gray-700"
+            editor.isActive("link") ? "bg-muted text-primary" : "hover:bg-muted"
           }`}
           title="Link"
         >
           <LinkIcon size={18} />
         </button>
-        <div className="w-px h-6 bg-gray-600 mx-1" />
+        <div className="w-px h-6 bg-border mx-1" />
         <button
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => toggleHeading(1)}
           className={`px-3 py-2 rounded text-2xl font-bold ${
             editor.isActive("heading", { level: 1 })
-              ? "bg-gray-700"
-              : "hover:bg-gray-700"
+              ? "bg-muted text-primary"
+              : "hover:bg-muted"
           }`}
           title="H1"
         >
@@ -616,8 +616,8 @@ export default function MediumTiptapEditor({
           onClick={() => toggleHeading(2)}
           className={`px-3 py-2 rounded text-base font-semibold ${
             editor.isActive("heading", { level: 2 })
-              ? "bg-gray-700"
-              : "hover:bg-gray-700"
+              ? "bg-muted text-primary"
+              : "hover:bg-muted"
           }`}
           title="H2"
         >
@@ -628,18 +628,18 @@ export default function MediumTiptapEditor({
           onClick={toggleBlockquote}
           className={`p-2 rounded ${
             editor.isActive("blockquote")
-              ? "bg-gray-700"
-              : "hover:bg-gray-700"
+              ? "bg-muted text-primary"
+              : "hover:bg-muted"
           }`}
           title="Quote"
         >
           <Quote size={18} />
         </button>
-        <div className="w-px h-6 bg-gray-600 mx-1" />
+        <div className="w-px h-6 bg-border mx-1" />
         <button
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => {}}
-          className="p-2 rounded hover:bg-gray-700"
+          className="p-2 rounded hover:bg-muted"
           title="Comment"
         >
           <MessageCircle size={18} />
@@ -662,7 +662,7 @@ export default function MediumTiptapEditor({
 
           return imageCount === 1;
         }}
-        className="bg-[#242424] text-white rounded-md shadow-2xl border border-gray-700 flex items-center gap-1 px-2 py-2"
+        className="bg-popover text-popover-foreground rounded-lg shadow-2xl border border-border flex items-center gap-1 px-2 py-2"
       >
         <button
           onMouseDown={(e) => e.preventDefault()}
@@ -670,13 +670,13 @@ export default function MediumTiptapEditor({
             const attrs = editor.getAttributes("imageResize") as { src?: string };
             if (attrs?.src) setZoomSrc(attrs.src);
           }}
-          className="px-3 py-1 rounded text-sm hover:bg-gray-700"
+          className="px-3 py-1 rounded text-sm hover:bg-muted"
           title="Zoom"
         >
           Zoom
         </button>
 
-        <div className="w-px h-6 bg-gray-600 mx-1" />
+        <div className="w-px h-6 bg-border mx-1" />
 
         <button
           onMouseDown={(e) => e.preventDefault()}
@@ -690,8 +690,8 @@ export default function MediumTiptapEditor({
           className={`
             px-3 py-1 rounded text-sm
             ${editor.isActive("imageResize", { layout: "inline" })
-              ? "bg-gray-700"
-              : "hover:bg-gray-700"}
+              ? "bg-muted text-primary"
+              : "hover:bg-muted"}
           `}
         >
           Inline
@@ -709,8 +709,8 @@ export default function MediumTiptapEditor({
           className={`
             px-3 py-1 rounded text-sm
             ${editor.isActive("imageResize", { layout: "wide" })
-              ? "bg-gray-700"
-              : "hover:bg-gray-700"}
+              ? "bg-muted text-primary"
+              : "hover:bg-muted"}
           `}
         >
           Wide
@@ -728,8 +728,8 @@ export default function MediumTiptapEditor({
           className={`
             px-3 py-1 rounded text-sm
             ${editor.isActive("imageResize", { layout: "full" })
-              ? "bg-gray-700"
-              : "hover:bg-gray-700"}
+              ? "bg-muted text-primary"
+              : "hover:bg-muted"}
           `}
         >
           Full
@@ -745,7 +745,7 @@ export default function MediumTiptapEditor({
             left: plusMenuPos.left+40,
             zIndex: 60,
           }}
-          className="bg-white text-gray-900 dark:bg-neutral-900 dark:text-neutral-50 border rounded-lg shadow p-2 flex gap-2 "
+          className="bg-popover text-popover-foreground border border-border rounded-lg shadow-lg p-2 flex gap-2 "
         >
           <button
             onMouseDown={(e) => e.preventDefault()}
@@ -753,7 +753,7 @@ export default function MediumTiptapEditor({
               await handleImagePick();
               setShowPlusMenu(false);
             }}
-            className="p-2 rounded hover:bg-gray-100 dark:hover:bg-neutral-800"
+            className="p-2 rounded hover:bg-muted"
             title="Image"
           >
             <ImageIcon size={18} />
@@ -765,7 +765,7 @@ export default function MediumTiptapEditor({
               setShowPlusMenu(false);
               setShowUnsplashModal(true);
             }}
-            className="p-2 rounded hover:bg-gray-100 dark:hover:bg-neutral-800"
+            className="p-2 rounded hover:bg-muted"
             title="Unsplash image"
           >
             <UnsplashIcon />
@@ -781,7 +781,7 @@ export default function MediumTiptapEditor({
                 .run();
               setShowPlusMenu(false);
             }}
-            className="p-2 rounded hover:bg-gray-100 dark:hover:bg-neutral-800"
+            className="p-2 rounded hover:bg-muted"
             title="Code block"
           >
             {"</>"}
@@ -814,10 +814,10 @@ export default function MediumTiptapEditor({
     }}
     className="
          w-8 h-8 rounded-full border
-      bg-white text-gray-900
-      dark:bg-neutral-900 dark:text-neutral-50
+      bg-popover text-popover-foreground border-border
+      
         flex items-center justify-center shadow
-      hover:bg-gray-50 dark:hover:bg-neutral-800
+      hover:bg-muted hover:text-primary
         active:scale-95
         transition duration-150
     "
@@ -892,7 +892,7 @@ export default function MediumTiptapEditor({
       {/* Unsplash modal */}
       {showUnsplashModal && (
         <div className="fixed inset-0 z-70 flex items-center justify-center bg-black/40">
-          <div className="bg-white dark:bg-neutral-900 rounded-xl shadow-xl max-w-3xl w-full mx-4 max-h-[80vh] flex flex-col">
+          <div className="bg-popover text-popover-foreground border border-border rounded-xl shadow-xl max-w-3xl w-full mx-4 max-h-[80vh] flex flex-col">
             <div className="flex items-center justify-between border-b border-border px-4 py-3">
               <h2 className="text-sm font-semibold">Add an image from Unsplash</h2>
               <button
@@ -938,7 +938,7 @@ export default function MediumTiptapEditor({
               )}
 
               {unsplashError && (
-                <div className="text-sm text-red-500 mb-2">{unsplashError}</div>
+                <div className="text-sm text-destructive mb-2">{unsplashError}</div>
               )}
 
               {unsplashResults.length > 0 && (

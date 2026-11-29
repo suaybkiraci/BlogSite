@@ -60,16 +60,19 @@ export default function ProtectedRoute({ children, requireAdmin = false }: Prote
 
   if (checking) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        Loading...
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <p className="animate-pulse font-mono text-sm text-muted-foreground">checking session…</p>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center gap-4 p-4 text-center">
-        <p className="text-lg font-semibold">{error}</p>
+      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-5 p-4 text-center">
+        <p className="font-mono text-sm text-muted-foreground">
+          <span className="text-destructive">error:</span> permission denied
+        </p>
+        <p className="max-w-md text-lg font-semibold">{error}</p>
         <button
           className="btn-outline"
           onClick={() => {
@@ -77,7 +80,7 @@ export default function ProtectedRoute({ children, requireAdmin = false }: Prote
             router.replace('/');
           }}
         >
-          Go back home
+          go back home
         </button>
       </div>
     );
@@ -85,7 +88,11 @@ export default function ProtectedRoute({ children, requireAdmin = false }: Prote
 
   if (!user && typeof window !== 'undefined' && localStorage.getItem('token')) {
      // Still loading user data
-     return <div className="flex items-center justify-center min-h-screen">Loading...</div>;
+     return (
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <p className="animate-pulse font-mono text-sm text-muted-foreground">checking session…</p>
+      </div>
+    );
   }
 
   if (!user) {
