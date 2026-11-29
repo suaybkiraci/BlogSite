@@ -247,7 +247,7 @@ export default function BlogDetailPage() {
           )}
         </div>
 
-        <h1 className="font-mono text-[32px] font-bold leading-[1.15] tracking-tighter sm:text-[40px]">
+        <h1 className="post-title">
           {post.title}
         </h1>
 

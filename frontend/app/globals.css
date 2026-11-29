@@ -188,57 +188,70 @@ input.text-field,
 }
 
 .medium-editor .ProseMirror > * + * {
-  margin-top: 1.25rem;
+  margin-top: 0.75em;
 }
 
-/* In the editor the first block is the title; the post page renders the title itself (.post-body) */
-.medium-editor:not(.post-body) .ProseMirror > h1:first-child,
+/*
+ * Post typography (restored from before the redesign): serif body like Medium,
+ * system sans for the title.
+ */
+:root {
+  --font-post-serif: Georgia, "Times New Roman", Times, serif;
+  --font-post-title: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Post title: first block in the editor, a separate <h1 class="post-title"> on the post page */
+.post-title,
 .medium-editor:not(.post-body) .ProseMirror > p:first-child {
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: clamp(2rem, 4vw, 2.5rem);
-  font-weight: 700;
+  font-family: var(--font-post-title);
+  font-size: 40px;
+  font-weight: 500;
   line-height: 1.15;
-  letter-spacing: -0.03em;
   color: hsl(var(--foreground));
-  margin-bottom: 2rem;
+}
+
+.medium-editor:not(.post-body) .ProseMirror > h1:first-child {
+  font-size: 48px;
+  margin-top: 0;
 }
 
 .medium-editor .ProseMirror h1 {
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 2rem;
+  font-family: ui-serif, var(--font-post-serif);
+  font-size: 48px;
   font-weight: 700;
   line-height: 1.2;
-  letter-spacing: -0.02em;
   color: hsl(var(--foreground));
-  margin-top: 3rem;
 }
 
 .medium-editor .ProseMirror h2 {
   scroll-margin-top: 6rem;
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 1.5rem;
-  font-weight: 700;
-  line-height: 1.3;
+  font-family: var(--font-post-serif);
+  font-size: 36px;
+  font-weight: 500;
+  line-height: 1.2;
+  margin-top: 32px;
   color: hsl(var(--foreground));
-  margin-top: 3rem;
-}
-
-.medium-editor .ProseMirror h2::before {
-  content: "## ";
-  color: hsl(var(--primary));
 }
 
 .medium-editor .ProseMirror h3 {
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 1.2rem;
-  font-weight: 700;
+  font-family: var(--font-post-serif);
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.25;
+  margin-top: 28px;
   color: hsl(var(--foreground));
-  margin-top: 2.25rem;
 }
 
 .medium-editor .ProseMirror p {
-  font-size: 1.125rem;
-  line-height: 1.75;
+  font-family: var(--font-post-serif);
+  font-size: 23px;
+  font-weight: 400;
+  line-height: 1.58;
+  margin-top: 28px;
+}
+
+.medium-editor .ProseMirror > p:first-child {
+  margin-top: 0;
 }
 
 .medium-editor .ProseMirror strong {
@@ -246,26 +259,15 @@ input.text-field,
 }
 
 .medium-editor .ProseMirror blockquote {
+  border-left: 3px solid hsl(var(--foreground));
+  padding-left: 20px;
   margin-left: 0;
-  margin-right: 0;
-  padding: 1.25rem 1.5rem;
-  border-radius: 10px;
-  background: hsl(var(--muted));
-  color: hsl(var(--foreground));
-}
-
-.medium-editor .ProseMirror blockquote::before {
-  content: "// note";
-  display: block;
-  margin-bottom: 0.4rem;
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.8rem;
-  color: hsl(var(--primary));
+  font-style: italic;
 }
 
 .medium-editor .ProseMirror blockquote p {
-  font-size: 1.05rem;
-  line-height: 1.7;
+  font-size: 20px;
+  line-height: 1.58;
   margin: 0;
 }
 
@@ -344,17 +346,17 @@ input.text-field,
 
 .medium-editor .ProseMirror figcaption {
   text-align: center;
-  font-size: 0.9rem;
+  font-size: 16px;
   line-height: 1.4;
   color: hsl(var(--muted-foreground));
-  font-family: var(--font-mono), ui-monospace, monospace;
+  font-family: var(--font-post-title);
 }
 
 .medium-editor .ProseMirror ul,
 .medium-editor .ProseMirror ol {
-  padding-left: 1.5rem;
-  font-size: 1.125rem;
-  line-height: 1.75;
+  padding-left: 2rem;
+  font-size: 21px;
+  line-height: 1.58;
 }
 
 .medium-editor .ProseMirror ul {
