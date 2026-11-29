@@ -1,44 +1,46 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import { Toaster } from "react-hot-toast";
 import "./globals.css";
 import Footer from "@/components/Footer";
 import ConditionalNavbar from "@/components/ConditionalNavbar";
-import ConditionalBackdrop from "@/components/ConditionalBackdrop";
 import AuthProvider from "./providers/AuthProvider";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin", "latin-ext"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains-mono",
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "500", "700", "800"],
 });
+
+// Runs before paint: dark is the default, a saved "light" choice switches it off.
+const themeInit = `(() => { try { if (localStorage.getItem('theme') === 'light') document.documentElement.classList.remove('dark'); } catch (_) {} })();`;
 
 export const metadata: Metadata = {
   title: {
-    default: "Şuayb's Blog",
-    template: "%s | Şuayb's Blog",
+    default: "Şuayb – AI Engineer",
+    template: "%s | Şuayb",
   },
-  description: "Personal blog and portfolio sharing insights on web development, technology, and more.",
-  keywords: ["blog", "web development", "technology", "programming", "portfolio"],
+  description: "AI engineer building intelligent applications, LLM integrations and backend systems. Blog, projects and experiments.",
+  keywords: ["ai engineer", "machine learning", "llm", "backend", "fastapi", "blog", "portfolio"],
   authors: [{ name: "Şuayb" }],
   creator: "Şuayb",
   openGraph: {
     type: "website",
     locale: "en_US",
     url: "https://suayb.com",
-    title: "Şuayb's Blog",
-    description: "Personal blog and portfolio sharing insights on web development, technology, and more.",
-    siteName: "Şuayb's Blog",
+    title: "Şuayb – AI Engineer",
+    description: "AI engineer building intelligent applications, LLM integrations and backend systems.",
+    siteName: "suayb.com",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Şuayb's Blog",
-    description: "Personal blog and portfolio sharing insights on web development, technology, and more.",
-    creator: "@yourhandle",
+    title: "Şuayb – AI Engineer",
+    description: "AI engineer building intelligent applications, LLM integrations and backend systems.",
   },
   robots: {
     index: true,
@@ -55,16 +57,26 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const themeInit = `(() => { try { const t = localStorage.getItem('theme'); if (t === 'dark') { document.documentElement.classList.add('dark'); } else if (t === 'light') { document.documentElement.classList.remove('dark'); } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) { document.documentElement.classList.add('dark'); } } catch (_) {} })();`;
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInit }} />
       </head>
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground`}>
+      <body className={`${inter.variable} ${jetbrainsMono.variable} antialiased bg-background text-foreground`}>
         <AuthProvider>
-        <ConditionalBackdrop />
-        <div className="relative z-10 flex min-h-screen flex-col">
-          <Toaster position="top-right" />
+        <div className="flex min-h-screen flex-col">
+          <Toaster
+            position="top-right"
+            toastOptions={{
+              style: {
+                background: "hsl(var(--card))",
+                color: "hsl(var(--foreground))",
+                border: "1px solid hsl(var(--border))",
+                fontFamily: "var(--font-jetbrains-mono)",
+                fontSize: "14px",
+              },
+            }}
+          />
           <ConditionalNavbar />
           <main className="flex-1 w-full">{children}</main>
           <Footer />

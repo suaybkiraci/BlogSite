@@ -1,8 +1,10 @@
 export default function Loading() {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm">
-      <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
+    <div className="mx-auto max-w-[1440px] px-4 py-24 sm:px-6 lg:px-10" role="status">
+      <p className="font-mono text-sm text-muted-foreground">
+        <span className="text-primary">$</span> loading
+        <span aria-hidden className="ml-1 inline-block h-4 w-2 animate-pulse bg-primary align-[-3px] glow-box" />
+      </p>
     </div>
   );
 }
-

@@ -5,8 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { authAPI } from '@/lib/api';
 import toast from 'react-hot-toast';
-import { motion } from 'framer-motion';
-import { UserPlus, User, Mail, Lock } from 'lucide-react';
+import { Field } from '@/components/ui';
 
 export default function RegisterPage() {
   const [username, setUsername] = useState('');
@@ -38,107 +37,64 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="py-10">
-      <div className="mx-auto max-w-md space-y-6 px-4">
-        <motion.div
-          className="rounded-3xl border border-border bg-card p-6 text-center shadow-sm transition-colors"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-        >
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-primary">
-            <UserPlus size={32} />
-          </div>
-          <h2 className="text-3xl font-semibold text-foreground">Create a new account</h2>
-        </motion.div>
+    <div className="mx-auto flex max-w-[1440px] justify-center px-4 pb-24 pt-16 sm:px-6 lg:px-10 md:pt-20">
+      <div className="w-full max-w-[420px]">
+        <p className="font-mono text-sm text-muted-foreground">
+          <span className="text-primary">$</span> useradd
+        </p>
+        <h1 className="mt-3 font-mono text-4xl font-extrabold tracking-tighter">
+          Sign up<span className="text-primary glow-text">_</span>
+        </h1>
+        <p className="mt-3 text-muted-foreground">
+          Create an account to comment, write posts and use the AI chat. New accounts are approved by an admin.
+        </p>
 
-        <motion.div
-          className="rounded-2xl border border-border bg-card shadow-sm p-8"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-        >
-          <form onSubmit={handleSubmit} className="space-y-4">
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.2 }}
-          >
-            <label className="flex items-center gap-2 text-sm font-medium mb-1">
-              <User size={16} className="text-muted-foreground" />
-              Username
-            </label>
+        <form onSubmit={handleSubmit} className="card mt-8 flex flex-col gap-5 p-6 sm:p-8">
+          <Field id="register-username" label="username">
             <input
+              id="register-username"
               type="text"
+              autoComplete="username"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               className="text-field"
               required
             />
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.3 }}
-          >
-            <label className="flex items-center gap-2 text-sm font-medium mb-1">
-              <Mail size={16} className="text-muted-foreground" />
-              Email
-            </label>
+          </Field>
+          <Field id="register-email" label="email">
             <input
+              id="register-email"
               type="email"
+              autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="text-field"
               required
             />
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.4 }}
-          >
-            <label className="flex items-center gap-2 text-sm font-medium mb-1">
-              <Lock size={16} className="text-muted-foreground" />
-              Password
-            </label>
+          </Field>
+          <Field id="register-password" label="password" hint="At least 6 characters.">
             <input
+              id="register-password"
               type="password"
+              autoComplete="new-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="text-field"
               required
               minLength={6}
             />
-          </motion.div>
+          </Field>
+          <button type="submit" disabled={loading} className="btn-primary mt-1 w-full">
+            {loading ? 'creating account…' : 'create account'}
+          </button>
+        </form>
 
-          <motion.button
-            type="submit"
-            disabled={loading}
-            className="w-full btn-primary"
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.5 }}
-          >
-            {loading ? 'Registering...' : 'Sign Up'}
-          </motion.button>
-          </form>
-
-          <motion.p 
-            className="mt-6 text-center text-sm text-muted-foreground"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.6 }}
-          >
-            Already have an account?{' '}
-            <Link href="/login" className="text-primary hover:underline">
-              Sign in
-            </Link>
-          </motion.p>
-        </motion.div>
+        <p className="mt-6 text-center text-sm text-muted-foreground">
+          Already have an account?{' '}
+          <Link href="/login" className="font-medium text-primary underline-offset-4 hover:underline">
+            Log in
+          </Link>
+        </p>
       </div>
     </div>
   );

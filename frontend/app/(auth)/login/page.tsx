@@ -6,8 +6,7 @@ import Link from 'next/link';
 import { authAPI } from '@/lib/api';
 import { useAuthStore } from '@/store/authStore';
 import toast from 'react-hot-toast';
-import { motion } from 'framer-motion';
-import { LogIn, User, Lock } from 'lucide-react';
+import { Field } from '@/components/ui';
 
 export default function LoginPage() {
   const [username, setUsername] = useState('');
@@ -41,88 +40,50 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="py-10">
-      <div className="mx-auto max-w-md space-y-6 px-4">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="rounded-3xl border border-border bg-card p-6 text-center shadow-sm transition-colors"
-        >
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
-            <LogIn size={24} />
-          </div>
-          <h2 className="mt-4 text-3xl font-semibold text-foreground">Sign in</h2>
-        </motion.div>
+    <div className="mx-auto flex max-w-[1440px] justify-center px-4 pb-24 pt-16 sm:px-6 lg:px-10 md:pt-20">
+      <div className="w-full max-w-[420px]">
+        <p className="font-mono text-sm text-muted-foreground">
+          <span className="text-primary">$</span> ssh suayb.com
+        </p>
+        <h1 className="mt-3 font-mono text-4xl font-extrabold tracking-tighter">
+          Log in<span className="text-primary glow-text">_</span>
+        </h1>
+        <p className="mt-3 text-muted-foreground">Welcome back. Sign in to write posts and use the AI chat.</p>
 
-        <motion.div
-          className="rounded-2xl border border-border bg-card shadow-sm p-8"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-        >
-          <form onSubmit={handleSubmit} className="space-y-4">
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.3 }}
-          >
-            <label className="flex items-center gap-2 text-sm font-medium mb-1">
-              <User size={16} className="text-muted-foreground" />
-              Username
-            </label>
+        <form onSubmit={handleSubmit} className="card mt-8 flex flex-col gap-5 p-6 sm:p-8">
+          <Field id="login-username" label="username">
             <input
+              id="login-username"
               type="text"
+              autoComplete="username"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               className="text-field"
               required
             />
-          </motion.div>
-          
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.4 }}
-          >
-            <label className="flex items-center gap-2 text-sm font-medium mb-1">
-              <Lock size={16} className="text-muted-foreground" />
-              Password
-            </label>
+          </Field>
+          <Field id="login-password" label="password">
             <input
+              id="login-password"
               type="password"
+              autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="text-field"
               required
             />
-          </motion.div>
-          
-          <motion.button
-            type="submit"
-            disabled={loading}
-            className="w-full btn-primary"
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.5 }}
-          >
-            {loading ? 'Logging in...' : 'Log In'}
-          </motion.button>
+          </Field>
+          <button type="submit" disabled={loading} className="btn-primary mt-1 w-full">
+            {loading ? 'logging in…' : 'log in'}
+          </button>
         </form>
-        
-          <motion.p 
-            className="mt-6 text-center text-sm text-muted-foreground"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.6 }}
-          >
-            Don’t have an account?{' '}
-            <Link href="/register" className="text-primary hover:underline">
-              Sign up
-            </Link>
-          </motion.p>
-        </motion.div>
+
+        <p className="mt-6 text-center text-sm text-muted-foreground">
+          Don’t have an account?{' '}
+          <Link href="/register" className="font-medium text-primary underline-offset-4 hover:underline">
+            Sign up
+          </Link>
+        </p>
       </div>
     </div>
   );

@@ -5,8 +5,8 @@ import Image from "next/image";
 import { useAuthStore } from "@/store/authStore";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import toast from "react-hot-toast";
-import { motion } from "framer-motion";
-import { User, Mail, Hash, Shield, Camera, Loader2 } from "lucide-react";
+import { Camera, Loader2 } from "lucide-react";
+import { PageHeader } from "@/components/ui";
 import { userAPI } from "@/lib/api";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
@@ -49,95 +49,53 @@ export default function ProfilePage() {
     return `${normalizedBase}${user.profile_image.startsWith('/') ? '' : '/'}${user.profile_image}`;
   }, [user?.profile_image]);
 
+  const rows = [
+    { label: "username", value: user?.username },
+    { label: "email", value: user?.email },
+    { label: "role", value: user?.role === "admin" ? "admin" : "member" },
+    { label: "id", value: user?.id },
+    { label: "joined", value: user?.created_at?.slice(0, 10) },
+  ];
+
   return (
     <ProtectedRoute>
-      <div className="py-10">
-        <main className="mx-auto max-w-4xl space-y-10 px-4 sm:px-6 lg:px-8">
-          <motion.div
-            className="rounded-3xl border border-border bg-card p-8 shadow-sm transition-colors md:p-12"
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-          >
-            <div className="flex flex-col md:flex-row items-center md:items-center gap-10">
-              <motion.div
-                className="flex flex-col items-center text-center gap-5"
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-              >
-                <div className="relative h-48 w-48 rounded-full border border-border/50 bg-background/50 p-1 shadow-sm">
-                  <div className="h-full w-full overflow-hidden rounded-full border border-border/60 bg-card/95 transition-colors">
-                    {profileImageUrl ? (
-                      <Image
-                        src={profileImageUrl}
-                        alt="Profile"
-                        fill
-                        sizes="(max-width: 768px) 192px, 224px"
-                        className="object-cover rounded-full"
-                        priority
-                        unoptimized
-                      />
-                    ) : (
-                      <div className="h-full w-full grid place-items-center rounded-full text-4xl font-semibold text-primary">
-                        {initials}
-                      </div>
-                    )}
-                  </div>
-                </div>
-                <div className="space-y-2 text-center">
-                  <h1 className="text-3xl font-semibold text-foreground">{user?.username}</h1>
-                  <p className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
-                    <Shield size={14} /> {user?.role === 'admin' ? 'Admin' : 'Standard User'}
-                  </p>
-                </div>
-                <div className="flex flex-col items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={handleProfileImageClick}
-                    disabled={uploading}
-                    className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-card/80 px-5 py-2 text-sm font-medium text-foreground shadow-sm transition hover:-translate-y-0.5 hover:border-primary hover:text-primary disabled:translate-y-0 disabled:opacity-60"
-                  >
-                    {uploading ? <Loader2 size={16} className="animate-spin" /> : <Camera size={16} />}
-                    {uploading ? 'Uploading...' : 'Change photo'}
-                  </button>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={handleProfileImageChange}
-                  />
-                </div>
-              </motion.div>
+      <div className="mx-auto max-w-[1440px] px-4 pb-24 pt-16 sm:px-6 lg:px-10 md:pt-18">
+        <PageHeader prompt="cat ~/.profile" title="Profile" />
 
-              <motion.div
-                className="flex-1 w-full"
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-              >
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="rounded-2xl border border-border/50 bg-background/50 p-5 text-foreground shadow-sm transition-colors">
-                    <span className="text-xs uppercase tracking-wide text-muted-foreground flex items-center gap-2">
-                      <User size={14} /> Username
-                    </span>
-                    <span className="text-lg font-medium">{user?.username}</span>
-                  </div>
-                  <div className="rounded-2xl border border-border/50 bg-background/50 p-5 text-foreground shadow-sm transition-colors">
-                    <span className="text-xs uppercase tracking-wide text-muted-foreground flex items-center gap-2">
-                      <Mail size={14} /> Email
-                    </span>
-                    <span className="text-lg font-medium break-all">{user?.email}</span>
-                  </div>
-                  <div className="rounded-2xl border border-border/50 bg-background/50 p-5 text-foreground shadow-sm transition-colors sm:col-span-2">
-                    <span className="text-xs uppercase tracking-wide text-muted-foreground flex items-center gap-2">
-                      <Hash size={14} /> ID
-                    </span>
-                    <span className="text-lg font-mono">{user?.id}</span>
-                  </div>
+        <div className="flex flex-wrap gap-x-16 gap-y-10">
+          <div className="flex flex-col items-start gap-5">
+            <div className="relative h-40 w-40 overflow-hidden rounded-[10px] border border-border bg-muted">
+              {profileImageUrl ? (
+                <Image src={profileImageUrl} alt="Profile photo" fill sizes="160px" className="object-cover" priority unoptimized />
+              ) : (
+                <div className="grid h-full w-full place-items-center font-mono text-4xl font-extrabold text-primary">
+                  {initials}
                 </div>
-              </motion.div>
+              )}
             </div>
-          </motion.div>
-        </main>
+            <button type="button" onClick={handleProfileImageClick} disabled={uploading} className="btn-outline">
+              {uploading ? <Loader2 size={16} className="animate-spin" /> : <Camera size={16} />}
+              {uploading ? "uploading…" : "change photo"}
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              aria-label="Upload profile photo"
+              onChange={handleProfileImageChange}
+            />
+          </div>
+
+          <dl className="min-w-0 flex-[1_1_420px] border-t border-border">
+            {rows.map((row) => (
+              <div key={row.label} className="flex flex-wrap gap-x-8 gap-y-1 border-b border-border py-4">
+                <dt className="w-28 font-mono text-[13px] text-muted-foreground">{row.label}</dt>
+                <dd className="min-w-0 flex-1 break-all text-lg">{row.value ?? "—"}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </div>
     </ProtectedRoute>
   );
