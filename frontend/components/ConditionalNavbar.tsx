@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import Navbar from "./Navbar";
 
-const HIDDEN_NAVBAR_ROUTES = ["/blog/new", "/blog/edit"];
+const HIDDEN_NAVBAR_ROUTES = ["/blog/new", "/blog/edit", "/stardew"];
 
 export default function ConditionalNavbar() {
   const pathname = usePathname() || "";

@@ -90,6 +90,59 @@ export const contactAPI = {
   },
 };
 
+export interface StardewInvite {
+  id: number;
+  name: string | null;
+  play_at: string;
+  created_at: string;
+  is_seen: boolean;
+}
+
+async function errorDetail(res: Response, fallback: string) {
+  try {
+    const body = await res.json();
+    return typeof body?.detail === 'string' ? body.detail : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+export const stardewAPI = {
+  async create(data: { name?: string; play_date: string; play_time: string }): Promise<StardewInvite> {
+    const res = await fetch(`${API_URL}/stardew/`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+    if (!res.ok) throw new Error(await errorDetail(res, 'Gönderilemedi'));
+    return res.json();
+  },
+
+  async list(token: string): Promise<StardewInvite[]> {
+    const res = await fetch(`${API_URL}/stardew/`, { headers: { Authorization: `Bearer ${token}` } });
+    if (!res.ok) throw new Error('Failed to fetch invites');
+    return res.json();
+  },
+
+  async markSeen(id: number, token: string): Promise<StardewInvite> {
+    const res = await fetch(`${API_URL}/stardew/${id}/seen`, {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) throw new Error('Failed to update invite');
+    return res.json();
+  },
+
+  async remove(id: number, token: string) {
+    const res = await fetch(`${API_URL}/stardew/${id}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) throw new Error('Failed to delete invite');
+    return res.json();
+  },
+};
+
 export interface BlogPost {
   id: number;
   title: string;

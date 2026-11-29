@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Ban, CheckCircle2, RefreshCw, Trash2 } from 'lucide-react';
 import ProtectedRoute from '@/components/ProtectedRoute';
-import { adminAPI, blogAPI, BlogPost } from '@/lib/api';
+import { adminAPI, blogAPI, BlogPost, stardewAPI, StardewInvite } from '@/lib/api';
 import { useAuthStore } from '@/store/authStore';
 import type { AdminUser } from '@/types';
 import toast from 'react-hot-toast';
@@ -42,7 +42,9 @@ function Empty({ children }: { children: React.ReactNode }) {
 const iconButton =
   'flex h-9 w-9 items-center justify-center rounded-md border border-border transition disabled:opacity-50';
 
-type Tab = 'users' | 'blogs';
+type Tab = 'users' | 'blogs' | 'stardew';
+
+const formatPlayAt = (iso: string) => iso.slice(0, 16).replace('T', ' ');
 
 export default function AdminPage() {
   const { token } = useAuthStore();
@@ -84,6 +86,37 @@ export default function AdminPage() {
     }
   };
 
+  const [invites, setInvites] = useState<StardewInvite[]>([]);
+
+  const fetchInvites = async () => {
+    if (!token) return;
+    try {
+      setInvites(await stardewAPI.list(token));
+    } catch {
+      toast.error('Stardew invites could not be loaded');
+    }
+  };
+
+  const handleInviteSeen = async (id: number) => {
+    if (!token) return;
+    try {
+      const updated = await stardewAPI.markSeen(id, token);
+      setInvites((prev) => prev.map((i) => (i.id === id ? updated : i)));
+    } catch {
+      toast.error('Action failed');
+    }
+  };
+
+  const handleInviteDelete = async (id: number) => {
+    if (!token || !window.confirm('Delete this invite?')) return;
+    try {
+      await stardewAPI.remove(id, token);
+      setInvites((prev) => prev.filter((i) => i.id !== id));
+    } catch {
+      toast.error('Action failed');
+    }
+  };
+
   const fetchAllBlogs = async () => {
     if (!token) return;
     setLoadingBlogs(true);
@@ -106,6 +139,7 @@ export default function AdminPage() {
   useEffect(() => {
     fetchUsers();
     fetchAllBlogs();
+    fetchInvites();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -300,6 +334,7 @@ export default function AdminPage() {
               onClick={() => {
                 fetchUsers();
                 fetchAllBlogs();
+                fetchInvites();
               }}
               className="btn-outline"
               disabled={refreshing}
@@ -340,6 +375,15 @@ export default function AdminPage() {
             className={pillClass(activeTab === 'blogs')}
           >
             blogs ({pendingBlogs.length} pending)
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'stardew'}
+            onClick={() => setActiveTab('stardew')}
+            className={pillClass(activeTab === 'stardew')}
+          >
+            stardew ({invites.filter((i) => !i.is_seen).length} new)
           </button>
         </div>
 
@@ -533,6 +577,58 @@ export default function AdminPage() {
               </>
             )}
           </div>
+        )}
+
+        {activeTab === 'stardew' && (
+          <section aria-labelledby="stardew-h">
+            <h2 id="stardew-h" className="mb-2 font-mono text-xl font-bold">
+              <span className="text-primary">##</span> stardew invites ({invites.length})
+            </h2>
+            <p className="mb-4 text-sm text-muted-foreground">
+              Times picked on <a href="/stardew" className="text-primary underline-offset-4 hover:underline">/stardew</a>, Istanbul local time.
+            </p>
+            {invites.length === 0 ? (
+              <Empty>no invites yet.</Empty>
+            ) : (
+              <ul className="border-t border-border">
+                {invites.map((invite) => (
+                  <li key={invite.id} className="flex flex-wrap items-center justify-between gap-4 border-b border-border py-4">
+                    <div className="min-w-0">
+                      <p className="flex flex-wrap items-center gap-3 font-mono text-lg font-bold">
+                        {formatPlayAt(invite.play_at)}
+                        {!invite.is_seen && <Badge tone="primary">new</Badge>}
+                      </p>
+                      <p className="mt-1 font-mono text-xs text-muted-foreground">
+                        {invite.name || 'anonymous'} · sent {formatDate(invite.created_at)}
+                      </p>
+                    </div>
+                    <div className="flex shrink-0 gap-2">
+                      {!invite.is_seen && (
+                        <button
+                          type="button"
+                          onClick={() => handleInviteSeen(invite.id)}
+                          className={`${iconButton} text-primary hover:border-primary`}
+                          aria-label="Mark as seen"
+                          title="Mark as seen"
+                        >
+                          <CheckCircle2 size={16} />
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => handleInviteDelete(invite.id)}
+                        className={`${iconButton} text-destructive hover:border-destructive`}
+                        aria-label="Delete invite"
+                        title="Delete"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
         )}
       </div>
     </ProtectedRoute>

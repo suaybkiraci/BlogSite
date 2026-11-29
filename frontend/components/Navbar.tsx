@@ -31,7 +31,7 @@ export function Logo() {
 export default function Navbar() {
   const router = useRouter();
   const pathname = usePathname() || "/";
-  const { logout, token, user } = useAuthStore();
+  const { logout, token, user, initialized } = useAuthStore();
   const isAuthed = Boolean(token || user);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -79,7 +79,10 @@ export default function Navbar() {
         <div className="flex items-center gap-2">
           <ThemeToggle />
 
-          {!isAuthed ? (
+          {!initialized ? (
+            // Session not restored yet: keep the space without flashing "log in" for signed-in users
+            <div aria-hidden className="hidden h-11 w-[170px] sm:block" />
+          ) : !isAuthed ? (
             <div className="hidden items-center gap-2 sm:flex">
               <Link
                 href="/login"
@@ -193,7 +196,7 @@ export default function Navbar() {
               {link.label}
             </Link>
           ))}
-          {!isAuthed && (
+          {initialized && !isAuthed && (
             <div className="mt-3 flex gap-2 sm:hidden">
               <Link href="/login" className="btn-outline flex-1">
                 log in
