@@ -598,9 +598,10 @@ export default function AdminPage() {
                         {formatPlayAt(invite.play_at)}
                         {!invite.is_seen && <Badge tone="primary">new</Badge>}
                       </p>
-                      <p className="mt-1 font-mono text-xs text-muted-foreground">
-                        {invite.name || 'anonymous'} · sent {formatDate(invite.created_at)}
-                      </p>
+                      {invite.message && (
+                        <p className="mt-2 max-w-[720px] whitespace-pre-wrap break-words text-prose">{invite.message}</p>
+                      )}
+                      <p className="mt-1 font-mono text-xs text-muted-foreground">sent {formatDate(invite.created_at)}</p>
                     </div>
                     <div className="flex shrink-0 gap-2">
                       {!invite.is_seen && (

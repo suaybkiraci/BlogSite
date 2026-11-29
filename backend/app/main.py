@@ -30,9 +30,22 @@ def _scheduled_prediction():
         db.close()
 
 
+def _add_missing_columns():
+    """create_all() does not add columns to existing tables; patch the few we added later."""
+    from sqlalchemy import inspect, text
+
+    inspector = inspect(engine)
+    if "stardew_invites" in inspector.get_table_names():
+        columns = {c["name"] for c in inspector.get_columns("stardew_invites")}
+        if "message" not in columns:
+            with engine.begin() as conn:
+                conn.execute(text("ALTER TABLE stardew_invites ADD COLUMN message TEXT"))
+
+
 @app.on_event("startup")
 def on_startup():
     Base.metadata.create_all(bind=engine)
+    _add_missing_columns()
     os.makedirs("static/uploads/images", exist_ok=True)
     os.makedirs("static/uploads/files", exist_ok=True)
     os.makedirs("static/uploads/profile", exist_ok=True)
