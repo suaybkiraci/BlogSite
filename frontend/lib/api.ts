@@ -98,6 +98,42 @@ export interface StardewInvite {
   is_seen: boolean;
 }
 
+export interface StardewTask {
+  id: number;
+  day: string;
+  time: string | null;
+  text: string;
+  done: boolean;
+  created_at: string;
+}
+
+/** Planner to-dos from /stardew/program, as seen from the admin panel. */
+export const stardewTasksAPI = {
+  async list(token: string): Promise<StardewTask[]> {
+    const res = await fetch(`${API_URL}/stardew/admin/tasks/`, { headers: { Authorization: `Bearer ${token}` } });
+    if (!res.ok) throw new Error('Failed to fetch planner tasks');
+    return res.json();
+  },
+
+  async remove(id: number, token: string) {
+    const res = await fetch(`${API_URL}/stardew/admin/tasks/${id}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) throw new Error('Failed to delete task');
+    return res.json();
+  },
+
+  async removeMany(onlyDone: boolean, token: string): Promise<{ deleted: number }> {
+    const res = await fetch(`${API_URL}/stardew/admin/tasks/?only_done=${onlyDone}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) throw new Error('Failed to delete tasks');
+    return res.json();
+  },
+};
+
 async function errorDetail(res: Response, fallback: string) {
   try {
     const body = await res.json();

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Ban, CheckCircle2, RefreshCw, Trash2 } from 'lucide-react';
 import ProtectedRoute from '@/components/ProtectedRoute';
-import { adminAPI, blogAPI, BlogPost, stardewAPI, StardewInvite } from '@/lib/api';
+import { adminAPI, blogAPI, BlogPost, stardewAPI, StardewInvite, stardewTasksAPI, StardewTask } from '@/lib/api';
 import { useAuthStore } from '@/store/authStore';
 import type { AdminUser } from '@/types';
 import toast from 'react-hot-toast';
@@ -42,7 +42,7 @@ function Empty({ children }: { children: React.ReactNode }) {
 const iconButton =
   'flex h-9 w-9 items-center justify-center rounded-md border border-border transition disabled:opacity-50';
 
-type Tab = 'users' | 'blogs' | 'stardew';
+type Tab = 'users' | 'blogs' | 'stardew' | 'planner';
 
 const formatPlayAt = (iso: string) => iso.slice(0, 16).replace('T', ' ');
 
@@ -117,6 +117,46 @@ export default function AdminPage() {
     }
   };
 
+  const [tasks, setTasks] = useState<StardewTask[]>([]);
+
+  const fetchTasks = async () => {
+    if (!token) return;
+    try {
+      setTasks(await stardewTasksAPI.list(token));
+    } catch {
+      toast.error('Planner tasks could not be loaded');
+    }
+  };
+
+  const handleTaskDelete = async (task: StardewTask) => {
+    if (!token || !window.confirm(`Delete "${task.text}"?`)) return;
+    try {
+      await stardewTasksAPI.remove(task.id, token);
+      setTasks((prev) => prev.filter((t) => t.id !== task.id));
+    } catch {
+      toast.error('Action failed');
+    }
+  };
+
+  const handleTasksClear = async (onlyDone: boolean) => {
+    const count = onlyDone ? tasks.filter((t) => t.done).length : tasks.length;
+    const what = onlyDone ? `${count} completed task(s)` : `all ${count} task(s)`;
+    if (!token || !window.confirm(`Delete ${what}? This cannot be undone.`)) return;
+    try {
+      const { deleted } = await stardewTasksAPI.removeMany(onlyDone, token);
+      setTasks((prev) => (onlyDone ? prev.filter((t) => !t.done) : []));
+      toast.success(`${deleted} task(s) deleted`);
+    } catch {
+      toast.error('Action failed');
+    }
+  };
+
+  const tasksByDay = useMemo(() => {
+    const groups = new Map<string, StardewTask[]>();
+    for (const t of tasks) groups.set(t.day, [...(groups.get(t.day) ?? []), t]);
+    return [...groups.entries()];
+  }, [tasks]);
+
   const fetchAllBlogs = async () => {
     if (!token) return;
     setLoadingBlogs(true);
@@ -140,6 +180,7 @@ export default function AdminPage() {
     fetchUsers();
     fetchAllBlogs();
     fetchInvites();
+    fetchTasks();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -335,6 +376,7 @@ export default function AdminPage() {
                 fetchUsers();
                 fetchAllBlogs();
                 fetchInvites();
+                fetchTasks();
               }}
               className="btn-outline"
               disabled={refreshing}
@@ -357,7 +399,7 @@ export default function AdminPage() {
           ))}
         </section>
 
-        <div role="tablist" aria-label="Admin sections" className="mb-8 flex gap-2">
+        <div role="tablist" aria-label="Admin sections" className="mb-8 flex flex-wrap gap-2">
           <button
             type="button"
             role="tab"
@@ -384,6 +426,15 @@ export default function AdminPage() {
             className={pillClass(activeTab === 'stardew')}
           >
             stardew ({invites.filter((i) => !i.is_seen).length} new)
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'planner'}
+            onClick={() => setActiveTab('planner')}
+            className={pillClass(activeTab === 'planner')}
+          >
+            planner ({tasks.length})
           </button>
         </div>
 
@@ -628,6 +679,68 @@ export default function AdminPage() {
                   </li>
                 ))}
               </ul>
+            )}
+          </section>
+        )}
+
+        {activeTab === 'planner' && (
+          <section aria-labelledby="planner-h">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
+              <h2 id="planner-h" className="font-mono text-xl font-bold">
+                <span className="text-primary">##</span> planner tasks ({tasks.length})
+              </h2>
+              {tasks.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {tasks.some((t) => t.done) && (
+                    <button type="button" onClick={() => handleTasksClear(true)} className="btn-outline">
+                      <Trash2 size={15} /> delete completed ({tasks.filter((t) => t.done).length})
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => handleTasksClear(false)}
+                    className="btn-outline text-destructive hover:border-destructive"
+                  >
+                    <Trash2 size={15} /> delete all
+                  </button>
+                </div>
+              )}
+            </div>
+            <p className="mb-4 text-sm text-muted-foreground">
+              To-dos from <a href="/stardew/program" className="text-primary underline-offset-4 hover:underline">/stardew/program</a>, newest day first.
+            </p>
+            {tasks.length === 0 ? (
+              <Empty>no planner tasks.</Empty>
+            ) : (
+              <div className="flex flex-col gap-6">
+                {tasksByDay.map(([day, list]) => (
+                  <div key={day}>
+                    <h3 className="mb-1 font-mono text-sm text-muted-foreground">
+                      {day} · {list.filter((t) => t.done).length}/{list.length} done
+                    </h3>
+                    <ul className="border-t border-border">
+                      {list.map((task) => (
+                        <li key={task.id} className="flex items-center justify-between gap-4 border-b border-border py-3">
+                          <div className="flex min-w-0 items-center gap-3">
+                            {task.done ? <Badge tone="primary">done</Badge> : <Badge tone="muted">todo</Badge>}
+                            {task.time && <span className="font-mono text-sm text-muted-foreground">{task.time}</span>}
+                            <span className={`break-words ${task.done ? 'text-muted-foreground line-through' : ''}`}>{task.text}</span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleTaskDelete(task)}
+                            className={`${iconButton} shrink-0 text-destructive hover:border-destructive`}
+                            aria-label={`Delete task: ${task.text}`}
+                            title="Delete"
+                          >
+                            <Trash2 size={16} />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
             )}
           </section>
         )}

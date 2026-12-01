@@ -12,6 +12,9 @@ export default function ConditionalNavbar() {
     if (route === "/blog/edit") {
       return pathname.startsWith("/blog/edit/");
     }
+    if (route === "/stardew") {
+      return pathname === route || pathname.startsWith("/stardew/");
+    }
     return pathname === route;
   });
 

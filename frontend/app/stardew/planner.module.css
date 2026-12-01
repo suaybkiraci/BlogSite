@@ -1,0 +1,535 @@
+/* Planner layout on top of the shared farm scene (stardew.module.css). */
+
+.stage {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 84px 16px 16px;
+}
+
+.wrap {
+  width: min(1000px, 100%);
+}
+
+/* doubled selectors: beat the shared .paper/.input regardless of stylesheet order */
+.wrap .paper {
+  max-height: calc(100dvh - 124px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 26px 26px 24px;
+  text-align: left;
+  font-size: 20px;
+  scrollbar-color: #c97a3a #f8e3b2;
+}
+
+/* ── buttons ── */
+.btn {
+  min-height: 44px;
+  padding: 4px 16px 6px;
+  border: 4px solid #5b3416;
+  background: #c97a3a;
+  box-shadow: inset 0 3px 0 #f0b673, inset 0 -5px 0 #8e4b20;
+  color: #fff4d6;
+  font-family: inherit;
+  font-size: 20px;
+  text-shadow: 2px 2px 0 #5b3416;
+  cursor: pointer;
+  transition: transform 80ms steps(2);
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+}
+
+.btn:active {
+  transform: translateY(2px);
+}
+
+.btn:focus-visible,
+.remove:focus-visible,
+.cardHead:focus-visible {
+  outline: 4px solid #e9a55c;
+  outline-offset: 2px;
+}
+
+.btnOn {
+  background: #5aa83f;
+  box-shadow: inset 0 3px 0 #8fd46a, inset 0 -5px 0 #2f6e2a;
+}
+
+.tabs {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.tabs .btn {
+  min-width: 130px;
+}
+
+/* ── date navigation ── */
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.navLabel {
+  min-width: 0;
+  margin: 0;
+  font-size: clamp(22px, 3.6vw, 30px);
+  text-align: center;
+  text-shadow: 2px 2px 0 #e8c98a;
+}
+
+.arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  padding: 0;
+}
+
+.flip {
+  transform: scaleX(-1);
+}
+
+.reset {
+  font-size: 18px;
+}
+
+/* ── progress ── */
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 520px;
+  margin: 18px auto 0;
+}
+
+.bar {
+  flex: 1;
+  height: 22px;
+  border: 4px solid #5b3416;
+  background: #fff7e0;
+}
+
+.barFill {
+  height: 100%;
+  background: #5aa83f;
+  box-shadow: inset 0 3px 0 #8fd46a, inset 0 -3px 0 #2f6e2a;
+  transition: width 200ms steps(4);
+}
+
+.progressText {
+  flex: none;
+  font-size: 18px;
+  color: #8e4b20;
+}
+
+.cheer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 14px 0 0;
+  color: #2f6e2a;
+  font-size: 22px;
+}
+
+/* ── task list ── */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.task {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 4px solid #e8c98a;
+  background: #fff7e0;
+}
+
+.check {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.box {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 4px solid #5b3416;
+  background: #fff7e0;
+}
+
+.srOnly:checked + .box {
+  background: #5aa83f;
+  box-shadow: inset 0 3px 0 #8fd46a, inset 0 -3px 0 #2f6e2a;
+}
+
+.srOnly:focus-visible + .box {
+  outline: 4px solid #e9a55c;
+  outline-offset: 2px;
+}
+
+.time {
+  flex: none;
+  padding: 0 8px;
+  background: #c97a3a;
+  color: #fff4d6;
+  font-size: 18px;
+  text-shadow: 1px 1px 0 #5b3416;
+}
+
+.text {
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  line-height: 1.25;
+}
+
+.taskDone .text {
+  color: #a07a55;
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+
+.taskDone .time {
+  opacity: 0.6;
+}
+
+.remove {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  opacity: 0.55;
+}
+
+.remove:hover {
+  opacity: 1;
+}
+
+.empty {
+  margin: 22px 0 0;
+  color: #8e4b20;
+  text-align: center;
+}
+
+/* ── add form ── */
+.addForm {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 4px dashed #e8c98a;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 18px;
+  color: #8e4b20;
+}
+
+.field:first-child {
+  flex: none;
+  width: 140px;
+}
+
+.fieldGrow {
+  flex: 1;
+  min-width: 0;
+}
+
+.addForm .input {
+  min-height: 48px;
+  font-size: 20px;
+}
+
+.input::placeholder,
+.cardInput::placeholder {
+  color: #c4a07a;
+}
+
+.addBtn {
+  min-height: 48px;
+  min-width: 96px;
+}
+
+/* ── weekly grid ── */
+/* One full-width row per day: the day label on the left, its tasks and "+ ekle" on the right. */
+.week {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.card {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  border: 3px solid #c97a3a;
+  background: #fff1cf;
+  min-width: 0;
+}
+
+.card > .cardHead {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+}
+
+.card > :not(.cardHead) {
+  grid-column: 2;
+}
+
+.cardToday {
+  border-color: #5aa83f;
+}
+
+.cardHead {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 10px 8px;
+  border: 0;
+  background: #c97a3a;
+  color: #fff4d6;
+  font-family: inherit;
+  font-size: 18px;
+  text-align: left;
+  text-shadow: 2px 2px 0 #5b3416;
+  cursor: pointer;
+}
+
+.cardToday .cardHead {
+  background: #5aa83f;
+}
+
+.cardHead strong {
+  font-weight: inherit;
+  font-size: 20px;
+}
+
+.cardCount {
+  padding: 0 6px;
+  background: rgba(91, 52, 22, 0.35);
+  font-size: 15px;
+  text-shadow: none;
+}
+
+.card .list {
+  gap: 4px;
+  margin: 8px 8px 0;
+}
+
+.taskCompact {
+  gap: 4px;
+  padding: 4px 6px;
+  border-width: 2px;
+  font-size: 17px;
+}
+
+.taskCompact .check {
+  gap: 8px;
+}
+
+.taskCompact .box {
+  width: 24px;
+  height: 24px;
+  border-width: 3px;
+}
+
+.taskCompact .time {
+  padding: 0 4px;
+  font-size: 15px;
+}
+
+.taskCompact .remove {
+  width: 24px;
+  height: 24px;
+}
+
+.cardForm {
+  margin: 8px;
+}
+
+.card .list + .cardForm {
+  margin-top: 6px;
+}
+
+.cardInput {
+  width: 100%;
+  min-height: 36px;
+  padding: 2px 8px;
+  border: 3px dashed #c97a3a;
+  border-radius: 0;
+  background: transparent;
+  color: #4a2511;
+  font-family: inherit;
+  font-size: 17px;
+}
+
+.cardInput:focus {
+  border-style: solid;
+  background: #fff7e0;
+  outline: none;
+}
+
+@media (max-width: 640px) {
+  .stage {
+    padding: 88px 8px 8px;
+  }
+  .wrap .paper {
+    max-height: calc(100dvh - 120px);
+    padding: 22px 14px 18px;
+  }
+  /* arrows stay beside the date; "Bugün" drops to its own line */
+  .nav {
+    gap: 8px;
+  }
+  .navLabel {
+    flex: 1 1 calc(100% - 128px);
+    font-size: 20px;
+  }
+  .reset {
+    order: 3;
+  }
+  .addForm {
+    flex-wrap: wrap;
+  }
+  .field:first-child {
+    width: 120px;
+  }
+  .fieldGrow {
+    flex-basis: calc(100% - 132px);
+  }
+  .addBtn {
+    width: 100%;
+  }
+  /* narrow screens: day label as a bar on top again */
+  .card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .card > .cardHead,
+  .card > :not(.cardHead) {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .cardHead {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 10px 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .barFill {
+    transition: none;
+  }
+}
+
+/* ── server errors / loading ── */
+.error {
+  margin: 16px 0 0;
+  color: #b13e2b;
+  font-size: 18px;
+  text-align: center;
+}
+
+.retry {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.dim {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.task:has(input:disabled) {
+  opacity: 0.7;
+}
+
+/* ── clearing a day / week ── */
+.clearBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.clearAsk {
+  flex: 1 1 220px;
+  color: #b13e2b;
+  font-size: 18px;
+}
+
+.btnSmall {
+  min-height: 38px;
+  padding: 2px 12px 4px;
+  font-size: 17px;
+}
+
+.btnDanger {
+  background: #c4503a;
+  box-shadow: inset 0 3px 0 #e88a72, inset 0 -5px 0 #8a2e1f;
+}
+
+/* In the week cards the delete cross only shows on hover/focus (always on touch screens). */
+@media (hover: hover) {
+  .taskCompact .remove {
+    opacity: 0;
+  }
+  .taskCompact:hover .remove,
+  .taskCompact:focus-within .remove {
+    opacity: 0.7;
+  }
+}
