@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
-from app.routers import auth, gemini, contact, admin, blog, upload, unsplash, predict, stardew
+from app.routers import auth, gemini, contact, admin, blog, upload, unsplash, predict, stardew, stardew_tasks
 from app.database import engine, Base, SessionLocal
 from fastapi.middleware.cors import CORSMiddleware
 from apscheduler.schedulers.background import BackgroundScheduler
@@ -110,3 +110,5 @@ app.include_router(blog.router)
 app.include_router(unsplash.router)
 app.include_router(predict.router)
 app.include_router(stardew.router)
+app.include_router(stardew_tasks.router)
+app.include_router(stardew_tasks.admin_router)

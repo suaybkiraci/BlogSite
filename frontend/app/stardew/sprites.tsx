@@ -51,37 +51,6 @@ export const HEART = {
   palette: { R: "#e4434b", W: "#ffd1d4" },
 };
 
-export const CLOUD = {
-  rows: [
-    ".....WWWW.......",
-    "...WWWWWWWW.WW..",
-    "..WWWWWWWWWWWWW.",
-    ".WWWWWWWWWWWWWWW",
-    "WWWWWWWWWWWWWWWW",
-    "SWWWWWWWWWWWWWWS",
-    ".SSSSSSSSSSSSSS.",
-  ],
-  palette: { W: "#ffffff", S: "#cfe9f6" },
-};
-
-export const SUN = {
-  rows: [
-    "....YYYY....",
-    "..YYYYYYYY..",
-    ".YYLLYYYYYY.",
-    ".YLLYYYYYYY.",
-    "YYLYYYYYYYYO",
-    "YYYYYYYYYYYO",
-    "YYYYYYYYYYYO",
-    "YYYYYYYYYYOO",
-    ".YYYYYYYYYO.",
-    ".YYYYYYYYOO.",
-    "..YYYYYOOO..",
-    "....OOOO....",
-  ],
-  palette: { Y: "#ffd84a", L: "#fff4b0", O: "#f2a93b" },
-};
-
 export const TREE = {
   rows: [
     ".....GGGG.....",
@@ -104,42 +73,6 @@ export const TREE = {
   palette: { G: "#3e8948", H: "#63c74d", D: "#265c42", T: "#8f563b" },
 };
 
-export const SPROUT = {
-  rows: [
-    "..L..",
-    ".LLL.",
-    "L.L.L",
-    "..L..",
-  ],
-  palette: { L: "#63c74d" },
-};
-
-export const CARROT = {
-  rows: [
-    ".L.L.",
-    "..L..",
-    ".OOO.",
-    "..O..",
-  ],
-  palette: { L: "#63c74d", O: "#f77622" },
-};
-
-export const CHICKEN = {
-  rows: [
-    "..RR......",
-    ".WWWW.....",
-    "WWKWW.....",
-    "OWWWW...WW",
-    ".WWWWWWWWW",
-    ".WWWWWWWWS",
-    "..WWWWWWS.",
-    "...SSSSS..",
-    "....Y..Y..",
-    "...YY.YY..",
-  ],
-  palette: { W: "#ffffff", S: "#d9d2c5", K: "#262b44", R: "#e4434b", O: "#feae34", Y: "#feae34" },
-};
-
 export const FENCE = {
   rows: [
     ".PP.............",
@@ -156,3 +89,81 @@ export const FENCE = {
   ],
   palette: { P: "#b86f50", L: "#e4a672", R: "#c47a50", D: "#743f39" },
 };
+
+/** Points left; flip with CSS for the right arrow. */
+export const ARROW = {
+  rows: [
+    "...D",
+    "..DD",
+    ".DDD",
+    "DDDD",
+    ".DDD",
+    "..DD",
+    "...D",
+  ],
+  palette: { D: "#fff4d6" },
+};
+
+export const CHECK = {
+  rows: [
+    "......W",
+    ".....WW",
+    "W...WW.",
+    "WW.WW..",
+    ".WWW...",
+    "..W....",
+  ],
+  palette: { W: "#fff4d6" },
+};
+
+export const CROSS = {
+  rows: [
+    "R...R",
+    ".R.R.",
+    "..R..",
+    ".R.R.",
+    "R...R",
+  ],
+  palette: { R: "#b13e2b" },
+};
+
+export const SCROLL = {
+  rows: [
+    ".BBBBBBBB.",
+    "BPPPPPPPPB",
+    ".BPPPPPPB.",
+    ".BPLLLLPB.",
+    ".BPPPPPPB.",
+    ".BPLLLPPB.",
+    ".BPPPPPPB.",
+    ".BPLLLLPB.",
+    "BPPPPPPPPB",
+    ".BBBBBBBB.",
+  ],
+  palette: { B: "#5b3416", P: "#f8e3b2", L: "#c97a3a" },
+};
+
+export const TUFT = {
+  rows: [
+    "L...L.",
+    "LM.LM.",
+    ".MLMM.",
+    "DMMMMD",
+  ],
+  palette: { L: "#8fd46a", M: "#63c74d", D: "#3e8948" },
+};
+
+const flower = (petal: string, light: string) => ({
+  rows: [
+    ".P.",
+    "PCP",
+    ".PS",
+    "..S",
+  ],
+  palette: { P: petal, C: light, S: "#3e8948" },
+});
+
+export const FLOWER_WHITE = flower("#ffffff", "#feae34");
+export const FLOWER_YELLOW = flower("#fee761", "#f77622");
+export const FLOWER_PINK = flower("#f6757a", "#fee761");
+export const FLOWER_BLUE = flower("#8b9bb4", "#ffffff");

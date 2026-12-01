@@ -8,6 +8,7 @@ import Backdrop from "./Backdrop";
 import { pixel } from "./font";
 import { HEART, Sprite } from "./sprites";
 import { useLockBodyScroll } from "./useLockBodyScroll";
+import { useTypewriter } from "./useTypewriter";
 
 const QUESTION = "Benimle Stardew Valley oynar mısın?";
 
@@ -42,25 +43,6 @@ function formatTR(iso: string) {
 }
 
 type Point = { x: number; y: number };
-
-function useTypewriter(text: string, speed = 45) {
-  const [count, setCount] = useState(0);
-  useEffect(() => {
-    // With reduced motion the whole sentence appears on the first tick
-    const step = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? text.length : 1;
-    const id = window.setInterval(() => {
-      setCount((c) => {
-        if (c >= text.length) {
-          window.clearInterval(id);
-          return c;
-        }
-        return Math.min(text.length, c + step);
-      });
-    }, speed);
-    return () => window.clearInterval(id);
-  }, [text, speed]);
-  return { shown: text.slice(0, count), done: count >= text.length };
-}
 
 export default function StardewGame() {
   const { shown, done } = useTypewriter(QUESTION);
@@ -193,6 +175,10 @@ export default function StardewGame() {
     <div className={`${styles.scene} ${pixel.variable}`}>
       <Backdrop />
 
+      <Link href="/stardew" className={styles.back}>
+        &lt; geri
+      </Link>
+
       <main className={styles.stage}>
         <div ref={boxRef} className={styles.boxWrap}>
           <span className={styles.nameplate}>Şuayb</span>
@@ -272,8 +258,8 @@ export default function StardewGame() {
                       <br />
                       Çiftlikte görüşürüz, tohumları ben getiriyorum!
                     </p>
-                    <Link href="/" className={styles.home}>
-                      siteye dön
+                    <Link href="/stardew" className={styles.home}>
+                      çiftliğe dön
                     </Link>
                   </>
                 )}

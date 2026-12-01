@@ -23,5 +23,7 @@ export async function unlock(_prev: UnlockState, formData: FormData): Promise<Un
     path: "/stardew",
     maxAge: ACCESS_MAX_AGE,
   });
-  redirect("/stardew");
+  // Only ever send the visitor back inside /stardew
+  const next = String(formData.get("next") ?? "");
+  redirect(/^\/stardew(\/[a-z-]+)?$/.test(next) ? next : "/stardew");
 }

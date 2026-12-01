@@ -7,7 +7,7 @@ import { pixel } from "./font";
 import styles from "./stardew.module.css";
 import { useLockBodyScroll } from "./useLockBodyScroll";
 
-export default function PasswordGate({ configured }: { configured: boolean }) {
+export default function PasswordGate({ configured, next = "/stardew" }: { configured: boolean; next?: string }) {
   useLockBodyScroll();
   const [state, formAction, pending] = useActionState<UnlockState, FormData>(unlock, { error: "" });
 
@@ -23,6 +23,7 @@ export default function PasswordGate({ configured }: { configured: boolean }) {
                 <h1 className={styles.question}>Çiftliğe hoş geldin!</h1>
                 {configured ? (
                   <form action={formAction} className={styles.gateForm}>
+                    <input type="hidden" name="next" value={next} />
                     <label htmlFor="stardew-password" className={styles.yaySub}>
                       İçeri girmek için parolayı yaz.
                     </label>
