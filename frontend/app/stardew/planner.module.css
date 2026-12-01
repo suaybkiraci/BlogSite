@@ -16,10 +16,13 @@
 
 /* doubled selectors: beat the shared .paper/.input regardless of stylesheet order */
 .wrap .paper {
+  --pt: 26px;
+  --px: 26px;
+  --pb: 24px;
   max-height: calc(100dvh - 124px);
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 26px 26px 24px;
+  padding: var(--pt) var(--px) var(--pb);
   text-align: left;
   font-size: 20px;
   scrollbar-color: #c97a3a #f8e3b2;
@@ -279,8 +282,59 @@
 }
 
 .addForm .input {
+  height: 48px;
   min-height: 48px;
   font-size: 20px;
+}
+
+/* iOS Safari gives time inputs their own minimum width and inner padding: let it shrink to the column */
+.addForm input[type="time"] {
+  min-width: 0;
+  -webkit-appearance: none;
+  appearance: none;
+  text-align: left;
+}
+
+.addForm input[type="time"]::-webkit-date-and-time-value {
+  min-height: 1.2em;
+  text-align: left;
+}
+
+.timeWrap {
+  position: relative;
+  display: block;
+}
+
+.timeHint {
+  display: none;
+  position: absolute;
+  top: 50%;
+  left: 16px;
+  translate: 0 -50%;
+  color: #c4a07a;
+  pointer-events: none;
+}
+
+/* ── pinned header (tabs, date, progress) and add form while the list scrolls ── */
+.stickyTop {
+  position: sticky;
+  top: calc(-1 * var(--pt));
+  z-index: 3;
+  margin: calc(-1 * var(--pt)) calc(-1 * var(--px)) 0;
+  padding: var(--pt) var(--px) 14px;
+  background: #f8e3b2;
+  box-shadow: 0 4px 0 #e8c98a;
+}
+
+.stickyBottom {
+  position: sticky;
+  bottom: calc(-1 * var(--pb));
+  z-index: 3;
+  margin-right: calc(-1 * var(--px));
+  margin-bottom: calc(-1 * var(--pb));
+  margin-left: calc(-1 * var(--px));
+  padding: 16px var(--px) var(--pb);
+  background: #f8e3b2;
 }
 
 .input::placeholder,
@@ -419,8 +473,10 @@
     padding: 88px 8px 8px;
   }
   .wrap .paper {
+    --pt: 22px;
+    --px: 14px;
+    --pb: 16px;
     max-height: calc(100dvh - 120px);
-    padding: 22px 14px 18px;
   }
   /* arrows stay beside the date; "Bugün" drops to its own line */
   .nav {
@@ -436,14 +492,58 @@
   .addForm {
     flex-wrap: wrap;
   }
+  /* one compact row: [saat] [yapılacak] [Ekle], labels kept for screen readers only */
+  .addForm {
+    flex-wrap: nowrap;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .fieldLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
   .field:first-child {
-    width: 120px;
+    width: 100px;
   }
   .fieldGrow {
-    flex-basis: calc(100% - 132px);
+    flex: 1 1 0;
+  }
+  .addForm .input {
+    padding: 4px 10px;
+    font-size: 18px;
+  }
+  .timeHint {
+    display: block;
+    left: 14px;
+  }
+  .timeEmpty:not(:focus)::-webkit-datetime-edit {
+    opacity: 0;
+  }
+  .timeWrap:focus-within .timeHint {
+    display: none;
+  }
+  /* tighter pinned header so more of the list fits */
+  .tabs .btn {
+    min-height: 40px;
+    font-size: 18px;
+  }
+  .nav {
+    margin-top: 12px;
+  }
+  .progress {
+    margin-top: 10px;
+  }
+  .stickyTop {
+    padding-bottom: 10px;
   }
   .addBtn {
-    width: 100%;
+    flex: none;
+    min-width: 0;
+    padding: 4px 12px 6px;
   }
   /* narrow screens: day label as a bar on top again */
   .card {

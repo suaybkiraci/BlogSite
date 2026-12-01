@@ -172,10 +172,7 @@ export default function PlannerBoard() {
     return map;
   }, [tasks]);
 
-  const ctx = { byDate, today, add, toggle, remove, clearDone };
-
-  return (
-    <>
+  const tabs = (
       <div className={s.tabs} role="tablist" aria-label="Görünüm">
         {(["day", "week"] as const).map((v) => (
           <button
@@ -190,31 +187,33 @@ export default function PlannerBoard() {
           </button>
         ))}
       </div>
+  );
 
-      {view === "day" ? (
-        <DayView {...ctx} date={cursor} setDate={setCursor} loading={loading} />
-      ) : (
-        <WeekView
-          {...ctx}
-          start={week}
-          setStart={setCursor}
-          loading={loading}
-          openDay={(d) => {
-            setCursor(d);
-            changeView("day");
-          }}
-        />
-      )}
+  const notice = error ? (
+    <p className={s.error} role="alert">
+      {error}{" "}
+      <button type="button" className={s.retry} onClick={() => { setError(""); void loadWeek(week); }}>
+        yenile
+      </button>
+    </p>
+  ) : null;
 
-      {error && (
-        <p className={s.error} role="alert">
-          {error}{" "}
-          <button type="button" className={s.retry} onClick={() => { setError(""); void loadWeek(week); }}>
-            yenile
-          </button>
-        </p>
-      )}
-    </>
+  // Tabs, date and progress stay pinned to the top of the box while the list scrolls.
+  const ctx = { byDate, today, add, toggle, remove, clearDone, top: tabs, notice };
+
+  return view === "day" ? (
+    <DayView {...ctx} date={cursor} setDate={setCursor} loading={loading} />
+  ) : (
+    <WeekView
+      {...ctx}
+      start={week}
+      setStart={setCursor}
+      loading={loading}
+      openDay={(d) => {
+        setCursor(d);
+        changeView("day");
+      }}
+    />
   );
 }
 
@@ -226,6 +225,10 @@ type Ctx = {
   remove: (task: Task) => void;
   clearDone: (start: string, end: string) => void;
   loading: boolean;
+  /** view tabs, shown above the date */
+  top: React.ReactNode;
+  /** server error, if any, shown under the progress bar */
+  notice: React.ReactNode;
 };
 
 /** "Tamamlananları sil", asking once before deleting. */
@@ -330,7 +333,7 @@ function TaskRow({ task, toggle, remove, compact }: {
   );
 }
 
-function DayView({ byDate, today, add, toggle, remove, clearDone, loading, date, setDate }: Ctx & {
+function DayView({ byDate, today, add, toggle, remove, clearDone, loading, top, notice, date, setDate }: Ctx & {
   date: string;
   setDate: (d: string) => void;
 }) {
@@ -349,15 +352,19 @@ function DayView({ byDate, today, add, toggle, remove, clearDone, loading, date,
 
   return (
     <>
-      <Nav
-        label={`${dayLabel(date)}${date === today ? " · Bugün" : ""}`}
-        onPrev={() => setDate(addDays(date, -1))}
-        onNext={() => setDate(addDays(date, 1))}
-        onReset={() => setDate(today)}
-        resetLabel="Bugün"
-        showReset={date !== today}
-      />
-      <Progress done={done} total={list.length} />
+      <div className={s.stickyTop}>
+        {top}
+        <Nav
+          label={`${dayLabel(date)}${date === today ? " · Bugün" : ""}`}
+          onPrev={() => setDate(addDays(date, -1))}
+          onNext={() => setDate(addDays(date, 1))}
+          onReset={() => setDate(today)}
+          resetLabel="Bugün"
+          showReset={date !== today}
+        />
+        <Progress done={done} total={list.length} />
+        {notice}
+      </div>
 
       {allDone && (
         <p className={s.cheer}>
@@ -379,19 +386,32 @@ function DayView({ byDate, today, add, toggle, remove, clearDone, loading, date,
 
       {!loading && <ClearDoneBar key={date} list={list} onClear={() => clearDone(date, date)} />}
 
-      <form className={s.addForm} onSubmit={submit}>
+      <form className={`${s.addForm} ${s.stickyBottom}`} onSubmit={submit}>
         <label className={s.field}>
-          <span>Saat</span>
-          <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className={`${styles.input} ${s.input}`} />
+          <span className={s.fieldLabel}>Saat</span>
+          <span className={s.timeWrap}>
+            <input
+              type="time"
+              value={time}
+              onChange={(e) => setTime(e.target.value)}
+              className={`${styles.input} ${s.input} ${time ? "" : s.timeEmpty}`}
+            />
+            {/* iOS shows an empty time box with no hint at all */}
+            {!time && (
+              <span className={s.timeHint} aria-hidden>
+                saat
+              </span>
+            )}
+          </span>
         </label>
         <label className={`${s.field} ${s.fieldGrow}`}>
-          <span>Yapılacak</span>
+          <span className={s.fieldLabel}>Yapılacak</span>
           <input
             type="text"
             required
             maxLength={120}
             value={text}
-            placeholder="ör. inekleri besle"
+            placeholder="yapılacak iş"
             onChange={(e) => setText(e.target.value)}
             className={`${styles.input} ${s.input}`}
           />
@@ -404,7 +424,7 @@ function DayView({ byDate, today, add, toggle, remove, clearDone, loading, date,
   );
 }
 
-function WeekView({ byDate, today, add, toggle, remove, clearDone, loading, start, setStart, openDay }: Ctx & {
+function WeekView({ byDate, today, add, toggle, remove, clearDone, loading, top, notice, start, setStart, openDay }: Ctx & {
   start: string;
   setStart: (d: string) => void;
   openDay: (d: string) => void;
@@ -415,15 +435,19 @@ function WeekView({ byDate, today, add, toggle, remove, clearDone, loading, star
 
   return (
     <>
-      <Nav
-        label={`${shortDate(days[0])} – ${shortDate(days[6])}`}
-        onPrev={() => setStart(addDays(start, -7))}
-        onNext={() => setStart(addDays(start, 7))}
-        onReset={() => setStart(today)}
-        resetLabel="Bu hafta"
-        showReset={start !== thisWeek}
-      />
-      <Progress done={all.filter((t) => t.done).length} total={all.length} />
+      <div className={s.stickyTop}>
+        {top}
+        <Nav
+          label={`${shortDate(days[0])} – ${shortDate(days[6])}`}
+          onPrev={() => setStart(addDays(start, -7))}
+          onNext={() => setStart(addDays(start, 7))}
+          onReset={() => setStart(today)}
+          resetLabel="Bu hafta"
+          showReset={start !== thisWeek}
+        />
+        <Progress done={all.filter((t) => t.done).length} total={all.length} />
+        {notice}
+      </div>
 
       {loading && <p className={s.empty}>Yükleniyor...</p>}
       <div className={`${s.week} ${loading ? s.dim : ""}`} aria-busy={loading}>
